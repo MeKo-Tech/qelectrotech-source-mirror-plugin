@@ -93,7 +93,9 @@ class TestUpdateFlow : public QObject
 		QSignalSpy checked(&Updater::instance(), &Updater::checked);
 
 		if (scenario == QLatin1String("check")) {
-				// quiet: no dialog, the release is read
+				// at start (quiet): the release is read and offered;
+				// "Later" leaves everything as it is
+			answerDialogs(QStringLiteral("Later"));
 			Updater::instance().check(nullptr, true);
 			QTRY_COMPARE_WITH_TIMEOUT(checked.size(), 1, 20000);
 			const UpdateRelease r = checked.at(0).at(0).value<UpdateRelease>();
@@ -102,6 +104,8 @@ class TestUpdateFlow : public QObject
 			QVERIFY(r.isNewerThan(Updater::build()));
 			QVERIFY(r.package());
 			QCOMPARE(r.notes, QStringLiteral("* a change"));
+			QTRY_VERIFY_WITH_TIMEOUT(!QApplication::activeModalWidget(), 5000);
+			QVERIFY(QSettings().value(QStringLiteral("updates/skipped_build")).isNull());
 			return;
 		}
 		if (scenario == QLatin1String("other-repository")) {
