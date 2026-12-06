@@ -151,7 +151,8 @@ QUrl Updater::apiUrl() const
 
 void Updater::startup(QWidget *parent)
 {
-	if (!available()) return;
+		// test runs and unattended use: no question at start
+	if (!available() || qEnvironmentVariableIsSet("QET_NO_UPDATE_CHECK")) return;
 	showLastResult(parent);
 	if (checkAtStart()) check(parent, true);
 }
