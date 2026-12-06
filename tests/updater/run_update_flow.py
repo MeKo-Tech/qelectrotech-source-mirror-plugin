@@ -37,6 +37,10 @@ def check(name, ok, detail=""):
     results[name] = [bool(ok), str(detail)[:600]]
 
 
+def text(path):
+    return path.read_text() if path.exists() else "<missing>"
+
+
 def script(text, code=0):
     return f"#!/bin/sh\necho \"{text} $@\" >> \"$QET_TEST_LOG\"\nexit {code}\n"
 
@@ -137,8 +141,8 @@ with tempfile.TemporaryDirectory() as t:
                 time.sleep(0.3)
             res = json.loads(result.read_text()) if result.exists() else {}
             check("install.result_ok", res.get("ok") is True and res.get("build") == "99999", res)
-            check("install.replaced", "new" in app.read_text(), app.read_text())
-            check("install.old_kept", "old" in (out / "QElectroTech.AppImage.old").read_text(), "")
+            check("install.replaced", "new" in text(app), text(app))
+            check("install.old_kept", "old" in text(out / "QElectroTech.AppImage.old"), "")
             check("install.restarted_with_project", log.read_text().strip() == f"new {out / 'open.qet'}", log.read_text())
             check("install.download_removed_from_target_dir", not (out / "QElectroTech.AppImage.new").exists(), "")
 
