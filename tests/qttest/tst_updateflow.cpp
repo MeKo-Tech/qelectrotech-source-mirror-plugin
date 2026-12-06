@@ -85,6 +85,8 @@ class TestUpdateFlow : public QObject
 		QFile out(qEnvironmentVariable("QET_UPDATE_FLOW_OUT") + QStringLiteral("/workdir.txt"));
 		QVERIFY(out.open(QIODevice::WriteOnly));
 		out.write(Updater::workDir().toUtf8());
+			// the result of an earlier run is not this run's
+		QFile::remove(Updater::workDir() + QStringLiteral("/last-result.json"));
 	}
 
 	void flow()
