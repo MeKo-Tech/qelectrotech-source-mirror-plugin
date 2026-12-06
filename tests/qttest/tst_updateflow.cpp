@@ -24,6 +24,7 @@
 #include "qetapptest.h"
 
 #include "qetproject.h"
+#include "qetresult.h"
 #include "updater/updater.h"
 
 #include <QAbstractButton>
